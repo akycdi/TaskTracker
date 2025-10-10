@@ -13,7 +13,8 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
 import org.springframework.http.MediaType;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
@@ -23,7 +24,7 @@ import com.tasktracker.controller.TeamController;
 import com.tasktracker.dto.TeamDTO;
 import com.tasktracker.service.TeamService;
 
-@WebMvcTest(TeamController.class)
+@WebMvcTest(controllers = TeamController.class)
 public class TeamControllerTest {
 
     @Autowired
@@ -31,9 +32,11 @@ public class TeamControllerTest {
 
     @Autowired
     private ObjectMapper objectMapper;
-
-    @MockBean
+    @Mock
     private TeamService teamService;
+
+    @InjectMocks
+    private TeamController teamController;
 
     private TeamDTO testTeamDTO;
 
