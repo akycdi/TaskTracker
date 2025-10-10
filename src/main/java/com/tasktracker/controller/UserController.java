@@ -19,4 +19,15 @@ public class UserController {
     public UserDTO me(@AuthenticationPrincipal UserDetails userDetails) {
         return userService.getByUsername(userDetails.getUsername());
     }
+
+    @PutMapping("/me")
+    public UserDTO update(@AuthenticationPrincipal UserDetails userDetails, @RequestBody UserDTO dto) {
+        return userService.updateProfile(userDetails.getUsername(), dto);
+    }
+
+    @GetMapping("/{id}")
+    public UserDTO getById(@PathVariable Long id) {
+        // convenience endpoint
+        return userService.getById(id);
+    }
 }

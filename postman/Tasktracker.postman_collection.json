@@ -2,7 +2,7 @@
   "info": {
     "name": "Tasktracker API",
     "_postman_id": "",
-    "description": "Collection for Tasktracker app: register, login, and get current user (me).\nAssumes server at http://localhost:8080",
+    "description": "Collection for Tasktracker app: register, login, task endpoints, and get current user (me).\nAssumes server at http://localhost:8080",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [
@@ -11,28 +11,10 @@
       "request": {
         "method": "POST",
         "header": [
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          }
+          { "key": "Content-Type", "value": "application/json" }
         ],
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"username\": \"alice\",\n  \"email\": \"alice@example.com\",\n  \"password\": \"P@ssw0rd!\"\n}"
-        },
-        "url": {
-          "raw": "http://localhost:8080/api/auth/register",
-          "protocol": "http",
-          "host": [
-            "localhost"
-          ],
-          "port": "8080",
-          "path": [
-            "api",
-            "auth",
-            "register"
-          ]
-        }
+        "body": { "mode": "raw", "raw": "{\n  \"username\": \"alice\",\n  \"email\": \"alice@example.com\",\n  \"password\": \"P@ssw0rd!\"\n}" },
+        "url": { "raw": "http://localhost:8080/api/auth/register", "protocol": "http", "host": ["localhost"], "port": "8080", "path": ["api","auth","register"] }
       },
       "response": []
     },
@@ -41,28 +23,10 @@
       "request": {
         "method": "POST",
         "header": [
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          }
+          { "key": "Content-Type", "value": "application/json" }
         ],
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"usernameOrEmail\": \"alice\",\n  \"password\": \"P@ssw0rd!\"\n}"
-        },
-        "url": {
-          "raw": "http://localhost:8080/api/auth/login",
-          "protocol": "http",
-          "host": [
-            "localhost"
-          ],
-          "port": "8080",
-          "path": [
-            "api",
-            "auth",
-            "login"
-          ]
-        }
+        "body": { "mode": "raw", "raw": "{\n  \"usernameOrEmail\": \"alice\",\n  \"password\": \"P@ssw0rd!\"\n}" },
+        "url": { "raw": "http://localhost:8080/api/auth/login", "protocol": "http", "host": ["localhost"], "port": "8080", "path": ["api","auth","login"] }
       },
       "event": [
         {
@@ -70,12 +34,15 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "// Save JWT accessToken to environment variable 'accessToken'",
+              "// Save JWT accessToken and tokenType to environment variables",
               "if (pm.response.code === 200) {",
               "    try {",
               "        var json = pm.response.json();",
               "        if (json && json.accessToken) {",
               "            pm.environment.set('accessToken', json.accessToken);",
+              "        }",
+              "        if (json && json.tokenType) {",
+              "            pm.environment.set('tokenType', json.tokenType);",
               "        }",
               "    } catch (e) {",
               "        // ignore parse errors",
@@ -92,28 +59,235 @@
       "request": {
         "method": "GET",
         "header": [
-          {
-            "key": "Authorization",
-            "value": "Bearer {{accessToken}}"
-          },
-          {
-            "key": "Accept",
-            "value": "application/json"
-          }
+          { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+          { "key": "Accept", "value": "application/json" }
         ],
-        "url": {
-          "raw": "http://localhost:8080/api/users/me",
-          "protocol": "http",
-          "host": [
-            "localhost"
-          ],
-          "port": "8080",
-          "path": [
-            "api",
-            "users",
-            "me"
-          ]
+        "url": { "raw": "http://localhost:8080/api/users/me", "protocol": "http", "host": ["localhost"], "port": "8080", "path": ["api","users","me"] }
+      },
+      "response": []
+    },
+    {
+      "name": "Create Task",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{accessToken}}" }
+        ],
+        "body": { "mode": "raw", "raw": "{\n  \"title\": \"Sample task\",\n  \"description\": \"This is a sample task created via Postman\",\n  \"dueDate\": \"2025-10-31\",\n  \"status\": \"OPEN\",\n  \"assignedToId\": 2\n}" },
+        "url": { "raw": "http://localhost:8080/api/tasks", "protocol": "http", "host": ["localhost"], "port": "8080", "path": ["api","tasks"] }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// Save created task id and assignedToId for later requests",
+              "if (pm.response.code === 200 || pm.response.code === 201) {",
+              "    try {",
+              "        var json = pm.response.json();",
+              "        if (json && json.id) {",
+              "            pm.environment.set('taskId', json.id);",
+              "        }",
+              "        if (json && json.assignedToId) {",
+              "            pm.environment.set('assignedToId', json.assignedToId);",
+              "        }",
+              "    } catch (e) {",
+              "        // ignore",
+              "    }",
+              "}"
+            ]
+          }
         }
+      ],
+      "response": []
+    },
+    {
+      "name": "List Tasks",
+      "request": {
+        "method": "GET",
+        "header": [ { "key": "Authorization", "value": "Bearer {{accessToken}}" }, { "key": "Accept", "value": "application/json" } ],
+        "url": { "raw": "http://localhost:8080/api/tasks", "protocol": "http", "host": ["localhost"], "port": "8080", "path": ["api","tasks"] }
+      },
+      "response": []
+    },
+    {
+      "name": "Get Task",
+      "request": {
+        "method": "GET",
+        "header": [ { "key": "Authorization", "value": "Bearer {{accessToken}}" }, { "key": "Accept", "value": "application/json" } ],
+        "url": { "raw": "http://localhost:8080/api/tasks/{{taskId}}", "protocol": "http", "host": ["localhost"], "port": "8080", "path": ["api","tasks","{{taskId}}"] }
+      },
+      "response": []
+    },
+    {
+      "name": "Update Task",
+      "request": {
+        "method": "PUT",
+        "header": [ { "key": "Content-Type", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{accessToken}}" } ],
+        "body": { "mode": "raw", "raw": "{\n  \"title\": \"Updated task title\",\n  \"description\": \"Updated description\",\n  \"dueDate\": \"2025-11-15\",\n  \"status\": \"IN_PROGRESS\",\n  \"assignedToId\": {{assignedToId}}\n}" },
+        "url": { "raw": "http://localhost:8080/api/tasks/{{taskId}}", "protocol": "http", "host": ["localhost"], "port": "8080", "path": ["api","tasks","{{taskId}}"] }
+      },
+      "response": []
+    },
+    {
+      "name": "Delete Task",
+      "request": {
+        "method": "DELETE",
+        "header": [ { "key": "Authorization", "value": "Bearer {{accessToken}}" } ],
+        "url": { "raw": "http://localhost:8080/api/tasks/{{taskId}}", "protocol": "http", "host": ["localhost"], "port": "8080", "path": ["api","tasks","{{taskId}}"] }
+      },
+      "response": []
+    },
+    {
+      "name": "My Tasks",
+      "request": {
+        "method": "GET",
+        "header": [ { "key": "Authorization", "value": "Bearer {{accessToken}}" }, { "key": "Accept", "value": "application/json" } ],
+        "url": { "raw": "http://localhost:8080/api/tasks/me", "protocol": "http", "host": ["localhost"], "port": "8080", "path": ["api","tasks","me"] }
+      },
+      "response": []
+    },
+    {
+      "name": "Get Assigned Tasks",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+          { "key": "Accept", "value": "application/json" }
+        ],
+        "url": { "raw": "http://localhost:8080/api/tasks/assigned/{{userId}}", "protocol": "http", "host": ["localhost"], "port": "8080", "path": ["api","tasks","assigned","{{userId}}"] }
+      },
+      "response": []
+    }
+    ,
+    {
+      "name": "Logout (client-only)",
+      "request": {
+        "method": "POST",
+        "header": [ { "key": "Authorization", "value": "Bearer {{accessToken}}" } ],
+        "url": { "raw": "http://localhost:8080/api/auth/logout", "protocol": "http", "host": ["localhost"], "port": "8080", "path": ["api","auth","logout"] }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// Stateless logout: clear local token variables",
+              "pm.environment.unset('accessToken');",
+              "pm.environment.unset('tokenType');"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "Add Comment",
+      "request": {
+        "method": "POST",
+        "header": [ { "key": "Authorization", "value": "Bearer {{accessToken}}" } ],
+        "body": { "mode": "raw", "raw": "{\n  \"content\": \"This is a comment from Postman\"\n}", "options": { "raw": { "language": "json" } } },
+        "url": { "raw": "http://localhost:8080/api/comments/task/{{taskId}}", "protocol": "http", "host": ["localhost"], "port": "8080", "path": ["api","comments","task","{{taskId}}"] }
+      },
+      "response": []
+    },
+    {
+      "name": "Upload Attachment",
+      "request": {
+        "method": "POST",
+        "header": [ { "key": "Authorization", "value": "Bearer {{accessToken}}" } ],
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            { "key": "file", "type": "file", "src": "" }
+          ]
+        },
+        "url": { "raw": "http://localhost:8080/api/attachments/task/{{taskId}}", "protocol": "http", "host": ["localhost"], "port": "8080", "path": ["api","attachments","task","{{taskId}}"] }
+      },
+      "response": []
+    },
+    {
+      "name": "Get Attachments",
+      "request": {
+        "method": "GET",
+        "header": [ { "key": "Authorization", "value": "Bearer {{accessToken}}" }, { "key": "Accept", "value": "application/json" } ],
+        "url": { "raw": "http://localhost:8080/api/attachments/task/{{taskId}}", "protocol": "http", "host": ["localhost"], "port": "8080", "path": ["api","attachments","task","{{taskId}}"] }
+      },
+      "response": []
+    },
+    {
+      "name": "Create Team",
+      "request": {
+        "method": "POST",
+        "header": [ { "key": "Content-Type", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{accessToken}}" } ],
+        "body": { "mode": "raw", "raw": "{\n  \"name\": \"Dev Team\",\n  \"description\": \"Development team for project X\",\n  \"memberIds\": [2,3]\n}" },
+        "url": { "raw": "http://localhost:8080/api/teams", "protocol": "http", "host": ["localhost"], "port": "8080", "path": ["api","teams"] }
+      },
+      "response": []
+    },
+    {
+      "name": "Join Team",
+      "request": {
+        "method": "POST",
+        "header": [ { "key": "Authorization", "value": "Bearer {{accessToken}}" } ],
+        "url": { "raw": "http://localhost:8080/api/teams/{{teamId}}/join", "protocol": "http", "host": ["localhost"], "port": "8080", "path": ["api","teams","{{teamId}}","join"] }
+      },
+      "response": []
+    },
+    {
+      "name": "My Teams",
+      "request": {
+        "method": "GET",
+        "header": [ { "key": "Authorization", "value": "Bearer {{accessToken}}" }, { "key": "Accept", "value": "application/json" } ],
+        "url": { "raw": "http://localhost:8080/api/teams/me", "protocol": "http", "host": ["localhost"], "port": "8080", "path": ["api","teams","me"] }
+      },
+      "response": []
+    },
+    {
+      "name": "Assign Task To Team",
+      "request": {
+        "method": "POST",
+        "header": [ { "key": "Authorization", "value": "Bearer {{accessToken}}" } ],
+        "url": { "raw": "http://localhost:8080/api/teams/assign/{{taskId}}/team/{{teamId}}", "protocol": "http", "host": ["localhost"], "port": "8080", "path": ["api","teams","assign","{{taskId}}","team","{{teamId}}"] }
+      },
+      "response": []
+    },
+    {
+      "name": "Complete Task",
+      "request": {
+        "method": "POST",
+        "header": [ { "key": "Authorization", "value": "Bearer {{accessToken}}" } ],
+        "url": { "raw": "http://localhost:8080/api/tasks/{{taskId}}/complete", "protocol": "http", "host": ["localhost"], "port": "8080", "path": ["api","tasks","{{taskId}}","complete"] }
+      },
+      "response": []
+    },
+    {
+      "name": "Assign Task",
+      "request": {
+        "method": "POST",
+        "header": [ { "key": "Authorization", "value": "Bearer {{accessToken}}" } ],
+        "url": { "raw": "http://localhost:8080/api/tasks/{{taskId}}/assign/{{assigneeId}}", "protocol": "http", "host": ["localhost"], "port": "8080", "path": ["api","tasks","{{taskId}}","assign","{{assigneeId}}"] }
+      },
+      "response": []
+    },
+    {
+      "name": "Search Tasks",
+      "request": {
+        "method": "GET",
+        "header": [ { "key": "Authorization", "value": "Bearer {{accessToken}}" } ],
+        "url": { "raw": "http://localhost:8080/api/tasks/search?q=sample", "protocol": "http", "host": ["localhost"], "port": "8080", "path": ["api","tasks","search"], "query": [ { "key": "q", "value": "sample" } ] }
+      },
+      "response": []
+    },
+    {
+      "name": "Filter By Status",
+      "request": {
+        "method": "GET",
+        "header": [ { "key": "Authorization", "value": "Bearer {{accessToken}}" } ],
+        "url": { "raw": "http://localhost:8080/api/tasks/status/OPEN", "protocol": "http", "host": ["localhost"], "port": "8080", "path": ["api","tasks","status","OPEN"] }
       },
       "response": []
     }

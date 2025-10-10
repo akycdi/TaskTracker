@@ -6,4 +6,5 @@ import java.util.List;
 
 public interface TaskRepository extends JpaRepository<Task, Long> {
     List<Task> findByAssignedToId(Long userId);
+    List<Task> findByStatusIgnoreCase(String status);
 }
