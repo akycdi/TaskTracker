@@ -2,7 +2,7 @@
   "info": {
     "name": "Tasktracker API",
     "_postman_id": "",
-    "description": "Collection for Tasktracker app: register, login, task endpoints, and get current user (me).\nAssumes server at http://localhost:8080",
+    "description": "Collection for Tasktracker app: A comprehensive task management API with authentication, task management, team collaboration, and more.\nAssumes server at http://localhost:8080",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [

@@ -7,6 +7,13 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 import java.time.LocalDateTime;
 
+/**
+ * Entity representing a user in the TaskTracker system.
+ * This entity stores user authentication and profile information.
+ *
+ * @author TaskTracker
+ * @version 1.0
+ */
 @Entity
 @Data
 @NoArgsConstructor
@@ -14,20 +21,26 @@ import java.time.LocalDateTime;
 @Builder
 @Table(name = "users")
 public class User {
+    /** Unique identifier for the user */
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    /** Unique username for authentication */
     @Column(unique = true, nullable = false)
     private String username;
 
+    /** User's email address, used for communication and recovery */
     @Column(unique = true, nullable = false)
     private String email;
 
+    /** BCrypt hashed password */
     @Column(nullable = false)
-    private String password; // BCrypt hashed
+    private String password;
 
-    private String role; // ROLE_USER, ROLE_ADMIN
+    /** User's role in the system (ROLE_USER, ROLE_ADMIN) */
+    private String role;
 
+    /** Timestamp when the user account was created */
     private LocalDateTime createdAt;
 }

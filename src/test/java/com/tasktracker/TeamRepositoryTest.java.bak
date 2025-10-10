@@ -1,0 +1,234 @@
+package com.tasktracker;package com.tasktracker;
+
+
+
+import static org.junit.jupiter.api.Assertions.*;import static org.junit.jupiter.api.Assertions.*;
+
+
+
+import java.util.List;import java.util.List;
+
+import java.util.Optional;
+
+import org.junit.jupiter.api.Test;
+
+import org.springframework.beans.factory.annotation.Autowired;import org.junit.jupiter.api.Test;
+
+import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;import org.springframework.beans.factory.annotation.Autowired;
+
+import org.springframework.boot.test.autoconfigure.orm.jpa.TestEntityManager;import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
+
+import org.springframework.boot.test.autoconfigure.orm.jpa.TestEntityManager;
+
+import com.tasktracker.entity.Team;
+
+import com.tasktracker.entity.User;import com.tasktracker.entity.Team;
+
+import com.tasktracker.repository.TeamRepository;import com.tasktracker.entity.User;
+
+import com.tasktracker.repository.TeamRepository;
+
+@DataJpaTest
+
+public class TeamRepositoryTest {@DataJpaTest
+
+public class TeamRepositoryTest {
+
+    @Autowired
+
+    private TestEntityManager entityManager;    @Autowired
+
+    private TestEntityManager entityManager;
+
+    @Autowired
+
+    private TeamRepository teamRepository;    @Autowired
+
+    private TeamRepository teamRepository;
+
+    @Test
+
+    void testCreateAndFindTeam() {    @Test
+
+        // Arrange    void findByName_Success() {
+
+        User user = User.builder()        // Arrange
+
+                .username("testuser")        User user = User.builder()
+
+                .email("test@example.com")                .username("testuser")
+
+                .password("password")                .email("test@example.com")
+
+                .build();                .password("password")
+
+        entityManager.persist(user);                .build();
+
+        entityManager.persist(user);
+
+        Team team = new Team();
+
+        team.setName("Development Team");        Team team = new Team();
+
+        team.setDescription("Team Description");        team.setName("Development Team");
+
+        team.setCreatedBy(user);        team.setDescription("Team Description");
+
+        entityManager.persist(team);        team.setOwner(user);
+
+        entityManager.persist(team);
+
+        entityManager.flush();
+
+        entityManager.flush();
+
+        // Act
+
+        Team foundTeam = teamRepository.findById(team.getId()).orElse(null);        // Act
+
+        Optional<Team> foundTeam = teamRepository.findByName("Development Team");
+
+        // Assert
+
+        assertNotNull(foundTeam);        // Assert
+
+        assertEquals("Development Team", foundTeam.getName());        assertTrue(foundTeam.isPresent());
+
+        assertEquals("Team Description", foundTeam.getDescription());        assertEquals("Development Team", foundTeam.get().getName());
+
+        assertEquals(user.getId(), foundTeam.getCreatedBy().getId());        assertEquals("Team Description", foundTeam.get().getDescription());
+
+    }    }
+
+
+
+    @Test    @Test
+
+    void testTeamMembers() {    void findByOwner_Success() {
+
+        // Arrange        // Arrange
+
+        User owner = User.builder()        User user = User.builder()
+
+                .username("owner")                .username("testuser")
+
+                .email("owner@example.com")                .email("test@example.com")
+
+                .password("password")                .password("password")
+
+                .build();                .build();
+
+        entityManager.persist(owner);        entityManager.persist(user);
+
+
+
+        User member = User.builder()        Team team1 = Team.builder()
+
+                .username("member")                .name("Team 1")
+
+                .email("member@example.com")                .owner(user)
+
+                .password("password")                .build();
+
+                .build();        entityManager.persist(team1);
+
+        entityManager.persist(member);
+
+        Team team2 = Team.builder()
+
+        Team team = new Team();                .name("Team 2")
+
+        team.setName("Test Team");                .owner(user)
+
+        team.setCreatedBy(owner);                .build();
+
+        team.setMembers(List.of(member));        entityManager.persist(team2);
+
+        entityManager.persist(team);
+
+        entityManager.flush();
+
+        entityManager.flush();
+
+        // Act
+
+        // Act        List<Team> ownedTeams = teamRepository.findByOwner(user);
+
+        Team foundTeam = teamRepository.findById(team.getId()).orElse(null);
+
+        // Assert
+
+        // Assert        assertEquals(2, ownedTeams.size());
+
+        assertNotNull(foundTeam);    }
+
+        assertEquals("Test Team", foundTeam.getName());
+
+        assertEquals(1, foundTeam.getMembers().size());    @Test
+
+        assertEquals(member.getId(), foundTeam.getMembers().get(0).getId());    void findByMembers_Success() {
+
+    }        // Arrange
+
+        User owner = User.builder()
+
+    @Test                .username("owner")
+
+    void testFindAll() {                .email("owner@example.com")
+
+        // Arrange                .password("password")
+
+        User user = User.builder()                .build();
+
+                .username("testuser")        entityManager.persist(owner);
+
+                .email("test@example.com")
+
+                .password("password")        User member = User.builder()
+
+                .build();                .username("member")
+
+        entityManager.persist(user);                .email("member@example.com")
+
+                .password("password")
+
+        Team team1 = new Team();                .build();
+
+        team1.setName("Team 1");        entityManager.persist(member);
+
+        team1.setCreatedBy(user);
+
+        entityManager.persist(team1);        Team team = Team.builder()
+
+                .name("Test Team")
+
+        Team team2 = new Team();                .owner(owner)
+
+        team2.setName("Team 2");                .build();
+
+        team2.setCreatedBy(user);        team.getMembers().add(member);
+
+        entityManager.persist(team2);        entityManager.persist(team);
+
+
+
+        entityManager.flush();        entityManager.flush();
+
+
+
+        // Act        // Act
+
+        List<Team> teams = teamRepository.findAll();        List<Team> memberTeams = teamRepository.findByMembers(member);
+
+
+
+        // Assert        // Assert
+
+        assertEquals(2, teams.size());        assertEquals(1, memberTeams.size());
+
+        assertTrue(teams.stream().anyMatch(t -> t.getName().equals("Team 1")));        assertEquals("Test Team", memberTeams.get(0).getName());
+
+        assertTrue(teams.stream().anyMatch(t -> t.getName().equals("Team 2")));    }
+
+    }}
+}

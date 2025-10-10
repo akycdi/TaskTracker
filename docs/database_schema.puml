@@ -1,0 +1,100 @@
+```plantuml
+@startuml TaskTracker Database Schema
+
+!theme plain
+skinparam linetype ortho
+skinparam dpi 300
+skinparam defaultFontSize 14
+
+' Entities
+entity "users" as User {
+  * id: BIGINT <<PK>>
+  --
+  * username: VARCHAR(255) <<UNIQUE>>
+  * email: VARCHAR(255) <<UNIQUE>>
+  * password: VARCHAR(255)
+  role: VARCHAR(50)
+  created_at: TIMESTAMP
+}
+
+entity "tasks" as Task {
+  * id: BIGINT <<PK>>
+  --
+  * title: VARCHAR(255)
+  description: VARCHAR(4096)
+  due_date: DATE
+  status: VARCHAR(50)As a user, I want to be able to create a new account so that I can access the task tracking platform.
+
+As a user, I want to log in to my account securely using my credentials.
+
+As a user, I want to view my profile and update my personal information.
+
+As a user, I want to create a new task with a title, description, and due date.
+
+As a user, I want to view a list of all tasks assigned to me.
+
+As a user, I want to mark a task as completed when I finish working on it.
+
+As a user, I want to assign a task to another team member.
+
+As a user, I want to filter tasks based on their status (e.g., open, completed).
+
+As a user, I want to search for tasks by title or description.
+
+As a user, I want to collaborate with team members by adding comments and attachments to tasks.
+
+As a user, I want to create a new team or project and invite team members to join.
+
+As a user, I want to securely log out of my account when I'm done using the platform.
+  * created_by_id: BIGINT <<FK>>
+  assigned_to_id: BIGINT <<FK>>
+  team_id: BIGINT <<FK>>
+}
+
+entity "teams" as Team {
+  * id: BIGINT <<PK>>
+  --
+  * name: VARCHAR(255)
+  description: VARCHAR(255)
+  * created_by_id: BIGINT <<FK>>
+}
+
+entity "team_members" as TeamMembers {
+  * team_id: BIGINT <<FK>>
+  * user_id: BIGINT <<FK>>
+}
+
+entity "comments" as Comment {
+  * id: BIGINT <<PK>>
+  --
+  * content: TEXT
+  * author_id: BIGINT <<FK>>
+  * task_id: BIGINT <<FK>>
+  created_at: TIMESTAMP
+}
+
+entity "attachments" as Attachment {
+  * id: BIGINT <<PK>>
+  --
+  * file_name: VARCHAR(255)
+  * file_url: VARCHAR(255)
+  * task_id: BIGINT <<FK>>
+  uploaded_at: TIMESTAMP
+}
+
+' Relationships
+User ||--o{ Task : creates
+User ||--o{ Task : assigned to
+User ||--o{ Team : creates
+User }o--o{ Team : members
+Team ||--o{ Task : contains
+Task ||--o{ Comment : has
+User ||--o{ Comment : authors
+Task ||--o{ Attachment : has
+
+' Many-to-Many Relationship
+Team }|--|{ TeamMembers
+User }|--|{ TeamMembers
+
+@enduml
+```
